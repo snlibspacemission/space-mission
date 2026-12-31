@@ -58,6 +58,10 @@
     for (var i = 0; i < total; i++) if (stations[i].code === code) return i;
     return -1;
   }
+  // 시작 버튼을 눌렀거나, 예전 방식(별명 먼저)으로 이미 진행 중인 아이
+  function isStarted() { return !!(state.started || state.nick || solvedCount()); }
+  var CREW = "우주탐사대원";                       // 이름을 적지 않았을 때 쓰는 이름
+  function crewLabel() { return state.nick ? "대원 " + state.nick : CREW; }
   function solvedCount() { return Object.keys(state.solved).length; }
   function firstTryCount() {
     var n = 0;
@@ -114,46 +118,90 @@
 
   /* ---------- 화면: 시작 ---------- */
   function viewStart(nextCode) {
-    statView("/start", "시작(별명 입력)");
+    statView("/start", "시작");
     setUrl(nextCode);
     app.innerHTML =
       '<section class="stack">' +
-        '<div class="hero stack">' +
+        '<div class="hero start stack">' +
           '<div class="planet">🪐</div>' +
           '<span class="eyebrow">' + esc(M.place) + "</span>" +
           "<h1>" + esc(M.title) + "</h1>" +
           (M.theme ? '<p class="month">' + M.month + "월의 미션 · " + esc(M.theme) + "</p>" : "") +
-          '<p class="muted">전시물 곳곳에 숨은 ' + total + "개의 정거장을 찾아<br>문제를 풀고 비밀 암호를 완성하세요!</p>" +
+          '<p class="muted">전시물 속 정거장 ' + total + "곳의 문제를 풀고<br>비밀 암호를 완성하세요!</p>" +
         "</div>" +
+        (M.penGift ? giftCard() : "") +
+        '<button type="button" class="btn big" id="start-btn">🚀 탐사 시작!</button>' +
+        '<p class="muted center" style="font-size:15px">이름을 적지 않아도 바로 시작할 수 있어요</p>' +
         '<div class="card stack">' +
           "<h3>이렇게 해요</h3>" +
           '<ol class="steps">' +
             "<li><b>1</b><span>전시물 옆 QR 코드를 찍어요</span></li>" +
             "<li><b>2</b><span>전시물을 살펴보고 문제를 풀어요</span></li>" +
             "<li><b>3</b><span>맞히면 암호 조각이나 ⭐ 별 에너지를 얻어요</span></li>" +
-            "<li><b>4</b><span>" + total + "개를 모두 모으면 안내데스크에서 수료증을 받아요</span></li>" +
+            "<li><b>4</b><span>" + total + "곳을 모두 통과하면 안내데스크에서 <em>수료증" + (M.penGift ? "과 우주인 볼펜</em>을" : "</em>을") + " 받아요</span></li>" +
           "</ol>" +
         "</div>" +
-        '<form class="card stack" id="nick-form">' +
-          '<label for="nick"><h3>탐사대원 이름을 정해 주세요</h3></label>' +
-          '<input id="nick" type="text" maxlength="10" autocomplete="off" placeholder="예) 별빛탐험가" value="' + esc(state.nick) + '">' +
-          '<p class="muted" style="font-size:14px">별명도 좋아요. 수료증에 들어가요.</p>' +
-          '<button class="btn" type="submit">🚀 탐사 시작!</button>' +
-        "</form>" +
       "</section>";
 
-    document.getElementById("nick-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var v = document.getElementById("nick").value.trim();
-      if (!v) { document.getElementById("nick").focus(); return; }
-      state.nick = v.slice(0, 10);
-      statEvent("대원 등록", { month: M.month });
+    document.getElementById("start-btn").addEventListener("click", function () {
+      state.started = true;
+      statEvent("탐사 시작", { month: M.month });
       save(state);
       if (nextCode === DESK) viewWelcome();
       else if (nextCode) viewStation(byCode(nextCode));
       else viewMap();
     });
     top();
+  }
+
+  /* ---------- 완주 선물 (우주인 볼펜) ----------
+     config.js의 penGift가 true일 때만 보여요. 그림은 직접 그린 SVG라 이미지 파일이 없어요. */
+  var PENS = [   // 볼펜대, 헬멧 유리, 우주복 장식, 귀
+    ["#2fd3dc", "#1565d8", "#3aa5f0", "#ffd21f"],
+    ["#b79ae6", "#8a4fc4", "#a3a0ad", "#9a63d6"],
+    ["#3f4fd0", "#17181f", "#a3a0ad", "#ee3b34"],
+    ["#ff9d9d", "#ffa3c8", "#ffb3d1", "#35b4ea"]
+  ];
+  var GIFT_LIMIT = "선착순, 수량이 다 되면 끝나요";
+  function astronaut(p) {
+    var v = p[1], t = p[2], e = p[3];
+    return '<g stroke="#241a00" stroke-opacity=".35" stroke-width=".9">' +
+      '<circle cx="-17" cy="0" r="5" fill="' + e + '"/>' +
+      '<circle cx="17" cy="0" r="5" fill="' + e + '"/>' +
+      '<path d="M-8 18 L-15 25 M8 18 L15 25" stroke="#fff" stroke-opacity="1" stroke-width="7" stroke-linecap="round"/>' +
+      '<circle cx="-16" cy="26" r="3.6" fill="' + t + '"/>' +
+      '<circle cx="16" cy="26" r="3.6" fill="' + t + '"/>' +
+      '<path d="M-5 32 L-6 39 M5 32 L6 39" stroke="' + t + '" stroke-opacity="1" stroke-width="7" stroke-linecap="round"/>' +
+      '<rect x="-10" y="13" width="20" height="22" rx="7" fill="#fff"/>' +
+      '<rect x="-5.5" y="21" width="11" height="7" rx="2" fill="' + t + '"/>' +
+      '<circle cx="-2" cy="24.5" r="1.4" fill="#ffd21f"/>' +
+      '<circle cx="2" cy="24.5" r="1.4" fill="#5ee6b4"/>' +
+      '<circle cx="0" cy="0" r="16.5" fill="#fff"/>' +
+      '<ellipse cx="0" cy="1" rx="12" ry="11" fill="' + t + '"/>' +
+      '<ellipse cx="0" cy="1" rx="10" ry="9" fill="' + v + '"/>' +
+      '<path d="M4 -4 Q7.5 -1 6 3.5" stroke="#fff" stroke-opacity="1" stroke-width="2.2" stroke-linecap="round" fill="none"/>' +
+      "</g>";
+  }
+  // pos: [볼펜 번호, x, y, 기울기]
+  function pensSvg(cls, box, pos) {
+    return '<svg class="' + cls + '" viewBox="' + box + '" role="img" aria-label="여러 색의 우주인 볼펜">' + pos.map(function (q) {
+      return '<g transform="translate(' + q[1] + " " + q[2] + ") rotate(" + q[3] + ')"><path d="M-3.5 34 L3.5 34 L9 190 L-9 190 Z" fill="' + PENS[q[0]][0] + '"/>' + astronaut(PENS[q[0]]) + "</g>";
+    }).join("") + "</svg>";
+  }
+  function giftCard() {
+    return '<div class="gift">' +
+        '<div class="gift-main"><div class="gift-tx">' +
+          '<span class="gift-tag">' + total + "곳 모두 완주하면</span>" +
+          "<strong>알록달록 우주인<br>볼펜을 드려요!</strong>" +
+          "<span>안내데스크에서 받아요</span></div>" +
+          pensSvg("gift-pens", "0 0 180 157", [[1, 66, 22, -6], [2, 114, 22, 6], [0, 25, 58, -15], [3, 155, 58, 15]]) +
+        "</div>" +
+        '<p class="gift-note">색은 마음대로 골라요 · ' + GIFT_LIMIT + "</p>" +
+      "</div>";
+  }
+  function giftLine(left) {
+    return '<div class="gift-line"><p><svg viewBox="-23 -18 46 62" aria-hidden="true">' + astronaut(PENS[0]) + "</svg>" +
+      "<span>" + left + "곳만 더 통과하면 우주인 볼펜을 받아요!</span></p><small>" + GIFT_LIMIT + "</small></div>";
   }
 
   /* ---------- 사이트 안에서 QR 찍기 ----------
@@ -292,7 +340,7 @@
       '<section class="stack">' +
         '<div class="hero stack" style="padding-top:6px">' +
           '<div class="planet">🛰️</div>' +
-          '<span class="eyebrow">대원 ' + esc(state.nick) + "</span>" +
+          '<span class="eyebrow">' + esc(crewLabel()) + "</span>" +
           "<h1>" + (all ? "모든 정거장을 통과했어요!" : done ? "다시 만나서 반가워요!" : "탐사 준비 완료!") + "</h1>" +
           (M.theme ? '<p class="month">' + M.month + "월의 미션 · " + esc(M.theme) + "</p>" : "") +
         "</div>" +
@@ -316,7 +364,7 @@
       "</section>";
 
     var c = document.getElementById("go-cert");
-    if (c) c.addEventListener("click", viewCert);
+    if (c) c.addEventListener("click", goCert);
     document.getElementById("to-map").addEventListener("click", function () { viewMap(); });
     top();
   }
@@ -338,7 +386,7 @@
     var all = done >= total;
     app.innerHTML =
       '<section class="stack">' +
-        '<span class="eyebrow">대원 ' + esc(state.nick) + "</span>" +
+        '<span class="eyebrow">' + esc(crewLabel()) + "</span>" +
         "<h2>" + (all ? "모든 조각을 모았어요!" : "미션 지도") + "</h2>" +
         (M.theme ? '<p class="month" style="text-align:left">' + M.month + "월의 미션 · " + esc(M.theme) + "</p>" : "") +
         '<div class="card stack">' +
@@ -349,12 +397,13 @@
         '<div class="grid">' + slots + "</div>" +
         (all
           ? '<button class="btn" id="go-cert">🏅 수료증 받기</button>'
-          : '<p class="muted center">' +
-              (done === 0 ? "전시물 옆 노란 QR 카드를 찾아 아래 버튼으로 찍어 보세요!" : "남은 정거장 " + (total - done) + "곳! 노란 QR 카드를 찾아 찍어 보세요.") +
-            "</p>" + scanBtn(done === 0 ? "정거장 QR 찍기" : "다음 정거장 QR 찍기")) +
+          : (M.penGift ? giftLine(total - done)
+              : '<p class="muted center">' +
+                (done === 0 ? "전시물 옆 노란 QR 카드를 찾아 아래 버튼으로 찍어 보세요!" : "남은 정거장 " + (total - done) + "곳! 노란 QR 카드를 찾아 찍어 보세요.") +
+              "</p>") + scanBtn(done === 0 ? "정거장 QR 찍기" : "다음 정거장 QR 찍기")) +
       "</section>";
 
-    if (all) document.getElementById("go-cert").addEventListener("click", viewCert);
+    if (all) document.getElementById("go-cert").addEventListener("click", goCert);
     top();
   }
 
@@ -444,18 +493,56 @@
   }
   function bindSuccess() {
     var c = document.getElementById("go-cert");
-    if (c) c.addEventListener("click", viewCert);
+    if (c) c.addEventListener("click", goCert);
     document.getElementById("to-map").addEventListener("click", function () { viewMap(); });
+  }
+
+  /* ---------- 화면: 완주 후 이름 입력 ---------- */
+  function markComplete() {
+    if (state.completedSent) return;
+    state.completedSent = true; save(state);
+    statEvent("미션 완주", { month: M.month, firstTryCount: firstTryCount() });
+  }
+  // '수료증 받기' 버튼: 이름을 아직 묻지 않았으면 이름 입력부터
+  function goCert() {
+    if (solvedCount() < total) viewMap();
+    else if (state.nick || state.named) viewCert();
+    else viewName(false);
+  }
+  function viewName(editing) {
+    if (!editing) { statView("/name", "완주 후 이름 입력"); markComplete(); }
+    setUrl("");
+    app.innerHTML =
+      '<section class="stack">' +
+        '<div class="hero stack">' +
+          '<div class="planet">' + (editing ? "✏️" : "🎉") + "</div>" +
+          "<h1>" + (editing ? "이름 고치기" : total + "곳을 모두 통과했어요!") + "</h1>" +
+          (editing ? "" : wordHtml()) +
+          '<p class="muted">수료증에 적을 이름을 알려 주세요</p>' +
+        "</div>" +
+        '<form class="card stack" id="nick-form">' +
+          '<label for="nick"><h3>탐사대원 이름</h3></label>' +
+          '<input id="nick" type="text" maxlength="10" autocomplete="off" placeholder="예) 별빛탐험가" value="' + esc(state.nick) + '">' +
+          '<p class="muted" style="font-size:15px">별명도 좋아요.<br>비워 두면 ‘' + CREW + "’으로 적혀요.</p>" +
+          '<button class="btn" type="submit">🏅 ' + (editing ? "이름 바꾸기" : "수료증 받기") + "</button>" +
+        "</form>" +
+      "</section>";
+    document.getElementById("nick-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      state.nick = document.getElementById("nick").value.trim().slice(0, 10);
+      state.named = true;
+      if (!editing) statEvent("이름 입력", { month: M.month, filled: !!state.nick });   // 이름 자체는 보내지 않음
+      save(state);
+      viewCert();
+    });
+    top();
   }
 
   /* ---------- 화면: 수료증 ---------- */
   function viewCert() {
     if (solvedCount() < total) { viewMap(); return; }
     statView("/certificate", "수료증");
-    if (!state.completedSent) {
-      state.completedSent = true; save(state);
-      statEvent("미션 완주", { month: M.month, firstTryCount: firstTryCount() });
-    }
+    markComplete();
     setUrl("");
     var f = firstTryCount();
     var g = f >= M.grades.gold ? ["gold", "🥇", "골드 대원"]
@@ -470,18 +557,28 @@
           '<span class="eyebrow">' + esc(M.place) + "</span>" +
           "<h2>우주탐사대원 수료증</h2>" +
           '<div class="medal">' + g[1] + "</div>" +
-          '<div class="name">' + esc(state.nick) + "</div>" +
+          '<div class="name">' + esc(state.nick || CREW) + "</div>" +
+          '<button type="button" class="edit-name" id="edit-name">✏️ 이름 고치기</button>' +
           '<span class="tag ' + g[0] + '">' + g[2] + "</span>" +
           "<p>위 대원은 " + total + "개의 우주 정거장 훈련을 모두 마치고 비밀 암호를 완성하였기에 이 수료증을 드립니다.</p>" +
           '<p class="muted">첫 번째 도전에 맞힌 문제 ' + f + " / " + total + "</p>" +
-          '<div class="staff-box stack">' +
-            '<p class="muted" style="font-size:14px">안내데스크 선생님께 비밀 암호를 말해 주세요</p>' +
-            '<div class="big-word">' + esc(letters.join("")) + "</div>" +
-          "</div>" +
+          (M.penGift
+            ? '<div class="staff-gift">' +
+                "<strong>안내데스크에서<br>우주인 볼펜을 받으세요!</strong>" +
+                "<span>선생님께 이 화면을 보여 주고<br>암호를 말해 주세요</span>" +
+                '<div class="big-word">' + esc(letters.join("")) + "</div>" +
+                "<small>색은 마음대로 골라요<br>" + GIFT_LIMIT + "</small>" +
+                pensSvg("staff-pens", "0 0 200 84", [[0, 28, 22, -8], [1, 76, 20, -3], [2, 124, 20, 3], [3, 172, 22, 8]]) +
+              "</div>"
+            : '<div class="staff-box stack">' +
+                '<p class="muted" style="font-size:14px">안내데스크 선생님께 비밀 암호를 말해 주세요</p>' +
+                '<div class="big-word">' + esc(letters.join("")) + "</div>" +
+              "</div>") +
           '<p class="muted" style="font-size:14px">' + date + "</p>" +
         "</div>" +
         '<button class="btn ghost" id="to-map">미션 지도 보기</button>' +
       "</section>";
+    document.getElementById("edit-name").addEventListener("click", function () { viewName(true); });
     document.getElementById("to-map").addEventListener("click", function () { viewMap(); });
     top();
   }
@@ -507,8 +604,8 @@
   try { code = new URLSearchParams(location.search).get("s") || ""; } catch (e) {}
   var idx = code ? byCode(code) : -1;
 
-  if (code === DESK) { if (!state.nick) viewStart(DESK); else viewWelcome(); }
-  else if (!state.nick) viewStart(idx >= 0 ? code : "");
+  if (code === DESK) { if (!isStarted()) viewStart(DESK); else viewWelcome(); }
+  else if (!isStarted()) viewStart(idx >= 0 ? code : "");
   else if (idx >= 0) viewStation(idx);
   else viewMap();
 })();

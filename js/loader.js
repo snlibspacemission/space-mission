@@ -42,6 +42,7 @@
       place: C.place,
       grades: C.grades,
       desk: C.desk,
+      penGift: C.penGift === true,
       month: n,
       theme: S.theme || "",
       secretWord: S.secretWord,

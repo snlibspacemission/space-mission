@@ -12,9 +12,15 @@ window.MISSION_CONFIG = {
   title: "우주 암호를 찾아라!",
   place: "중원어린이도서관 우주체험관",
   set: "auto",
+
+  // 완주 선물(우주인 볼펜) 안내
+  //   true  → 시작 화면, 미션 지도, 수료증에 볼펜 안내가 나와요
+  //   false → 볼펜이 다 떨어졌을 때. 모든 화면에서 볼펜 안내가 사라져요
+  penGift: true,
+
   grades: { gold: 9, silver: 6 },   // 첫 시도에 맞힌 개수 기준
 
-  // 안내데스크 QR: 별명을 등록하고 전시실로 안내하는 출발용 QR (문제 없음)
+  // 안내데스크 QR: 전시실로 안내하는 출발용 QR (문제 없음)
   desk: { code: "desk", icon: "🛰️", label: "안내데스크", title: "탐사대원 등록하고 출발!" },
 
   // 정거장 순서 = 월별 파일의 questions 순서
