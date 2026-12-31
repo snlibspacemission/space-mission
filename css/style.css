@@ -288,3 +288,40 @@ input[type=text]:focus { outline: none; border-color: var(--gold); }
 .edit-name { display: block; margin-inline: auto; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--sky); background: transparent; color: #cfe0ff; font-family: var(--display); font-size: 16px; cursor: pointer; }
 .hero.start ~ .card .steps { margin-top: 14px; }
 .gift-note { text-wrap: balance; }
+
+/* 전시실 지도 (js/map.js) */
+.floor { padding: 12px; }
+.floor-key { position: absolute; right: 2%; bottom: 3%; display: grid; gap: 4px; font-size: 14px; color: var(--ink); }
+.floor-key span { display: inline-flex; align-items: center; gap: 6px; }
+.floor-key i { width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px dashed #fff; }
+.floor-key i.done { background: var(--gold); border: 2px solid #fff; }
+.floor-map { position: relative; }
+.floor-map svg { display: block; width: 100%; height: auto; }
+.pin {
+  position: absolute; width: 31px; height: 31px; margin: -15.5px 0 0 -15.5px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  font-family: var(--display); font-size: 17px; line-height: 1; color: #fff;
+  background: var(--bg); border: 2px dashed #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .5);
+}
+.pin.done { background: var(--gold); color: #241a00; border: 2px solid #fff; box-shadow: 0 0 0 3px rgba(255, 209, 102, .4), 0 2px 6px rgba(0, 0, 0, .5); }
+.pin.done::after {
+  content: "✓"; position: absolute; right: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 11px/1 var(--body); color: #06251a; background: var(--mint);
+}
+.pin.on { transform: scale(1.25); z-index: 2; outline: 3px solid var(--sky); outline-offset: 2px; }
+.floor-info { min-height: 44px; margin-top: 6px; display: grid; align-content: center; font-size: 15px; line-height: 1.45; text-align: center; color: var(--ink-soft); }
+.floor-info b { font-family: var(--display); font-weight: 400; color: var(--gold); }
+.floor-info small { font-size: 13px; }
+.st-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.st-cell {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 6px; padding: 8px 10px; min-height: 66px;
+  border-radius: 14px; border: 2px dashed var(--card-line); background: rgba(255, 255, 255, .04);
+  color: var(--ink-soft); font-family: var(--body); font-size: 13.5px; line-height: 1.3; text-align: left; cursor: pointer; word-break: keep-all;
+}
+.st-cell b { font-family: var(--display); font-weight: 400; font-size: 17px; }
+.st-cell em { font-style: normal; font-family: var(--display); font-size: 20px; line-height: 1.1; justify-self: end; }
+.st-cell span { grid-column: 1 / -1; grid-row: 2; }
+.st-cell.done { border-style: solid; border-color: var(--gold); background: rgba(255, 209, 102, .1); color: var(--ink); }
+.st-cell.done em, .st-cell.done b { color: var(--gold); }
+.st-cell.on { outline: 3px solid var(--sky); }
+@media (max-width: 350px) { .pin { width: 27px; height: 27px; margin: -13.5px 0 0 -13.5px; font-size: 15px; } .pin.done::after { width: 14px; height: 14px; right: -6px; top: -6px; font-size: 10px; } }

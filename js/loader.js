@@ -56,9 +56,16 @@
         return merged;
       })
     };
-    var a = document.createElement("script");
-    a.src = "js/app.js";
-    document.body.appendChild(a);
+    function startApp() {
+      var a = document.createElement("script");
+      a.src = "js/app.js";
+      document.body.appendChild(a);
+    }
+    // 지도 그림을 먼저 불러와요. 없으면 예전처럼 9칸 표로 보여 줘요.
+    var mp = document.createElement("script");
+    mp.src = "js/map.js";
+    mp.onload = mp.onerror = startApp;
+    document.body.appendChild(mp);
   };
   document.body.appendChild(s);
 })();

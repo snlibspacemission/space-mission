@@ -369,6 +369,48 @@
     top();
   }
 
+  /* ---------- 전시실 지도 (js/map.js) ---------- */
+  var MAP = window.MISSION_MAP;
+  function mapReady() {
+    return !!MAP && stations.every(function (s) { return MAP.pins[s.code]; });
+  }
+  function mapHtml() {
+    var b = MAP.box;
+    var pins = stations.map(function (s, i) {
+      var ok = !!state.solved[s.code];
+      return MAP.pins[s.code].map(function (p) {
+        return '<button type="button" class="pin' + (ok ? " done" : "") + '" data-st="' + i + '" style="left:' +
+          ((p[0] - b[0]) / b[2] * 100).toFixed(2) + "%;top:" + ((p[1] - b[1]) / b[3] * 100).toFixed(2) + '%" aria-label="정거장 ' +
+          (i + 1) + " " + esc(MAP.names[s.code] || s.exhibit) + (ok ? ", 통과함" : ", 아직") + '">' + (i + 1) + "</button>";
+      }).join("");
+    }).join("");
+    return '<div class="card floor">' +
+        '<div class="floor-map"><svg viewBox="' + b.join(" ") + '" aria-hidden="true">' + MAP.svg + "</svg>" + pins +
+          '<div class="floor-key"><span><i class="done"></i>통과했어요</span><span><i></i>아직이에요</span></div></div>' +
+        '<p class="floor-info" id="floor-info">번호를 누르면 어떤 전시물인지 알려 줘요</p>' +
+      "</div>";
+  }
+  function mapList() {
+    return '<div class="st-list">' + stations.map(function (s, i) {
+      var ok = !!state.solved[s.code];
+      return '<button type="button" class="st-cell' + (ok ? " done" : "") + '" data-st="' + i + '">' +
+        '<b>' + (i + 1) + "</b><span>" + esc(MAP.names[s.code] || s.exhibit) + "</span>" +
+        "<em>" + (ok ? esc(pieces[i] || STAR) : s.icon) + "</em></button>";
+    }).join("") + "</div>";
+  }
+  function bindMap() {
+    function pick(e) {
+      var i = Number(e.currentTarget.getAttribute("data-st")), s = stations[i];
+      Array.prototype.forEach.call(app.querySelectorAll("[data-st]"), function (x) {
+        x.classList.toggle("on", Number(x.getAttribute("data-st")) === i);
+      });
+      document.getElementById("floor-info").innerHTML = "<span><b>정거장 " + (i + 1) + "</b> " + esc(s.exhibit) + "</span>" +
+        "<small>" + esc(s.zone) + (state.solved[s.code] ? " · 통과했어요 ✓" : " · 아직이에요") + "</small>";
+      if (e.currentTarget.classList.contains("st-cell")) app.querySelector(".floor").scrollIntoView({ block: "center" });
+    }
+    Array.prototype.forEach.call(app.querySelectorAll("[data-st]"), function (x) { x.addEventListener("click", pick); });
+  }
+
   /* ---------- 화면: 미션 지도 ---------- */
   function viewMap(justGot) {
     statView("/map", "미션 지도");
@@ -394,16 +436,18 @@
           '<div class="bar"><i style="width:' + Math.round(done / total * 100) + '%"></i></div>' +
           wordHtml() +
         "</div>" +
-        '<div class="grid">' + slots + "</div>" +
+        (mapReady() ? mapHtml() : '<div class="grid">' + slots + "</div>") +
         (all
           ? '<button class="btn" id="go-cert">🏅 수료증 받기</button>'
           : (M.penGift ? giftLine(total - done)
               : '<p class="muted center">' +
                 (done === 0 ? "전시물 옆 노란 QR 카드를 찾아 아래 버튼으로 찍어 보세요!" : "남은 정거장 " + (total - done) + "곳! 노란 QR 카드를 찾아 찍어 보세요.") +
               "</p>") + scanBtn(done === 0 ? "정거장 QR 찍기" : "다음 정거장 QR 찍기")) +
+        (mapReady() ? mapList() : "") +
       "</section>";
 
     if (all) document.getElementById("go-cert").addEventListener("click", goCert);
+    if (mapReady()) bindMap();
     top();
   }
 
