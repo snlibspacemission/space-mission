@@ -384,9 +384,13 @@
           (i + 1) + " " + esc(MAP.names[s.code] || s.exhibit) + (ok ? ", 통과함" : ", 아직") + '">' + (i + 1) + "</button>";
       }).join("");
     }).join("");
+    var labels = (MAP.labels || []).map(function (l) {
+      return '<span class="floor-label" aria-hidden="true" style="left:' + ((l[0] - b[0]) / b[2] * 100).toFixed(2) + "%;top:" +
+        ((l[1] - b[1]) / b[3] * 100).toFixed(2) + '%">' + esc(l[2]) + "</span>";
+    }).join("");
     return '<div class="card floor">' +
-        '<div class="floor-map"><svg viewBox="' + b.join(" ") + '" aria-hidden="true">' + MAP.svg + "</svg>" + pins +
-          '<div class="floor-key"><span><i class="done"></i>통과했어요</span><span><i></i>아직이에요</span></div></div>' +
+        '<div class="floor-map"><svg viewBox="' + b.join(" ") + '" aria-hidden="true">' + MAP.svg + "</svg>" + labels + pins +
+          '<div class="floor-key"><span><i class="done">✓</i>통과했어요</span><span><i>1</i>아직이에요</span></div></div>' +
         '<p class="floor-info" id="floor-info">번호를 누르면 어떤 전시물인지 알려 줘요</p>' +
       "</div>";
   }

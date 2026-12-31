@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark; /* 원래 어두운 화면이라고 브라우저에 알림 (강제 다크모드 변환 방지) */
   --bg: #0b1026;
   --bg2: #141b3d;
   --card: #1a2350;
@@ -293,9 +294,14 @@ input[type=text]:focus { outline: none; border-color: var(--gold); }
 .floor { padding: 12px; }
 .floor-key { position: absolute; right: 2%; bottom: 3%; display: grid; gap: 4px; font-size: 14px; color: var(--ink); }
 .floor-key span { display: inline-flex; align-items: center; gap: 6px; }
-.floor-key i { width: 14px; height: 14px; border-radius: 50%; background: var(--bg); border: 2px dashed #fff; }
-.floor-key i.done { background: var(--gold); border: 2px solid #fff; }
+.floor-key i { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; border: 2px dashed #fff; font: 400 11px/1 var(--display); color: #fff; }
+.floor-key i.done { background: var(--gold); border: 2px solid #fff; color: #241a00; font: 700 10px/1 var(--body); }
 .floor-map { position: relative; }
+/* 방 이름표: 번호와 같은 남색 바탕 + 흰 글자라서 휴대폰이 색을 바꿔도 읽혀요 */
+.floor-label {
+  position: absolute; transform: translate(-50%, -50%); padding: 3px 5px 2px; border-radius: 6px; pointer-events: none;
+  font-family: var(--display); font-size: 11.5px; line-height: 1.1; white-space: nowrap; color: #fff; background: var(--bg);
+}
 .floor-map svg { display: block; width: 100%; height: auto; }
 .pin {
   position: absolute; width: 31px; height: 31px; margin: -15.5px 0 0 -15.5px; padding: 0; border-radius: 50%;
@@ -324,4 +330,4 @@ input[type=text]:focus { outline: none; border-color: var(--gold); }
 .st-cell.done { border-style: solid; border-color: var(--gold); background: rgba(255, 209, 102, .1); color: var(--ink); }
 .st-cell.done em, .st-cell.done b { color: var(--gold); }
 .st-cell.on { outline: 3px solid var(--sky); }
-@media (max-width: 350px) { .pin { width: 27px; height: 27px; margin: -13.5px 0 0 -13.5px; font-size: 15px; } .pin.done::after { width: 14px; height: 14px; right: -6px; top: -6px; font-size: 10px; } }
+@media (max-width: 350px) { .floor-label { font-size: 10px; padding: 2px 4px 1px; } .pin { width: 27px; height: 27px; margin: -13.5px 0 0 -13.5px; font-size: 15px; } .pin.done::after { width: 14px; height: 14px; right: -6px; top: -6px; font-size: 10px; } }

@@ -25,6 +25,12 @@ window.MISSION_MAP = {
     rab8x: "옥토끼 패널", pol3n: "북극성 패널", ship9d: "태양계 여행",
     com4t: "태양계 구역", bh6w: "우리은하 구역", wc1z: "통로"
   },
+  // 방 이름 [가로, 세로, 글자]. 휴대폰 다크모드가 그림 속 글자 테두리를 하얗게 바꿔서,
+  // 그림에 넣지 않고 남색 바탕의 이름표로 따로 얹어요.
+  labels: [
+    [150, 88, "우리은하"], [352, 150, "태양계"], [644, 80, "달"], [720, 128, "우주선 조종실"],
+    [384, 354, "오리엔테이션"], [380, 502, "스테이션 홀"], [380, 630, "안내데스크"], [230, 380, "통로"]
+  ],
   svg:
     // 바닥: 우리은하, 태양계, 달, 홀, 통로
     '<path d="M10 10H290V340H10Z" fill="#1b2350"/>' +
@@ -68,11 +74,5 @@ window.MISSION_MAP = {
     '<path d="M313 340H10V10H811V340H463V650H296V414H10M10 346H296" fill="none" stroke="#dfe7ff" stroke-width="7" stroke-linejoin="round"/>' +
     '<path d="M84 411H164" stroke="#fff" stroke-width="8"/>' +
     // 안내데스크
-    '<circle cx="342" cy="585" r="25" fill="#5ee6b4"/><path d="M314 552A44 44 0 0 1 378 612" fill="none" stroke="#5ee6b4" stroke-width="8"/>' +
-    // 이름표
-    '<g font-family="Jua, sans-serif" font-size="30" fill="#fff" text-anchor="middle" stroke="#0b1026" stroke-width="6" paint-order="stroke" stroke-linejoin="round">' +
-      '<text x="150" y="92">우리은하</text><text x="342" y="152">태양계</text><text x="640" y="96">달</text><text x="738" y="124" font-size="21">우주선 조종실</text>' +
-      '<text x="384" y="362" font-size="21">오리엔테이션</text><text x="380" y="512" font-size="28">스테이션 홀</text><text x="380" y="641" font-size="28">안내데스크</text>' +
-      '<text x="226" y="390" font-size="28">통로</text>' +
-    '</g>'
+    '<circle cx="342" cy="585" r="25" fill="#5ee6b4"/><path d="M314 552A44 44 0 0 1 378 612" fill="none" stroke="#5ee6b4" stroke-width="8"/>'
 };
